@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة إبراهيم عبدالكريم القويفلي لطول الليل والنهار</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #312e81 100%);
+            --card-bg: rgba(255, 255, 255, 0.96);
+            --primary: #3730a3;
+            --primary-hover: #312e81;
+            --accent-day: #d97706;
+            --accent-day-bg: #fffbeb;
+            --accent-night: #1e3a8a;
+            --accent-night-bg: #eff6ff;
+            --accent-midnight: #4c1d95;
+            --accent-midnight-bg: #f5f3ff;
+            --accent-last-third: #0f766e;
+            --accent-last-third-bg: #f0fdfa;
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 14px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 680px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 100%);
+            color: #ffffff;
+            padding: 28px 24px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.55rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .header p {
+            font-size: 1.02rem;
+            color: #e0e7ff;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .content {
+            padding: 24px;
+        }
+
+        .date-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .date-label {
+            font-weight: 700;
+            color: var(--text-dark);
+            font-size: 0.98rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .date-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input[type="date"] {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            background: #fff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="date"]:focus {
+            border-color: var(--primary);
+        }
+
+        .formatted-date {
+            font-size: 0.9rem;
+            color: var(--primary);
+            font-weight: 700;
+            background: #eef2ff;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 560px) {
+            .inputs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .time-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 18px 16px;
+            text-align: center;
+        }
+
+        .time-card.fajr {
+            border-top: 4px solid #3b82f6;
+        }
+
+        .time-card.sunset {
+            border-top: 4px solid #f59e0b;
+        }
+
+        .time-card h3 {
+            font-size: 1.08rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: var(--text-dark);
+            line-height: 1.4;
+        }
+
+        .period-badge {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .time-card.fajr .period-badge {
+            color: #2563eb;
+        }
+
+        .time-card.sunset .period-badge {
+            color: #d97706;
+        }
+
+        .time-card small {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            margin-top: 10px;
+        }
+
+        .time-inputs-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            direction: ltr;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .input-group label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .time-inputs-row input[type="number"] {
+            width: 68px;
+            height: 52px;
+            text-align: center;
+            font-size: 1.35rem;
+            font-weight: 700;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: #ffffff;
+            color: var(--text-dark);
+            outline: none;
+            transition: all 0.2s;
+            -moz-appearance: textfield;
+        }
+
+        .time-inputs-row input[type="number"]::placeholder {
+            color: #cbd5e1;
+            font-weight: 500;
+            opacity: 0.75;
+        }
+
+        .time-inputs-row input[type="number"]::-webkit-input-placeholder {
+            color: #cbd5e1;
+            font-weight: 500;
+            opacity: 0.75;
+        }
+
+        .time-inputs-row input[type="number"]::-moz-placeholder {
+            color: #cbd5e1;
+            font-weight: 500;
+            opacity: 0.75;
+        }
+
+        .time-inputs-row input[type="number"]:-ms-input-placeholder {
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .time-inputs-row input[type="number"]::-webkit-outer-spin-button,
+        .time-inputs-row input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .time-inputs-row input[type="number"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(55, 48, 163, 0.15);
+        }
+
+        .colon {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-top: 16px;
+            line-height: 1;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(55, 48, 163, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            flex: 0.45;
+            background: #e2e8f0;
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .error-message {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: none;
+            text-align: center;
+        }
+
+        .results-section {
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 520px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .result-card {
+            border-radius: 16px;
+            padding: 18px 14px;
+            text-align: center;
+            border: 1px solid transparent;
+        }
+
+        .result-card.day {
+            background: var(--accent-day-bg);
+            border-color: #fde68a;
+            color: var(--accent-day);
+        }
+
+        .result-card.night {
+            background: var(--accent-night-bg);
+            border-color: #bfdbfe;
+            color: var(--accent-night);
+        }
+
+        .result-card.midnight {
+            background: var(--accent-midnight-bg);
+            border-color: #ddd6fe;
+            color: var(--accent-midnight);
+        }
+
+        .result-card.last-third {
+            background: var(--accent-last-third-bg);
+            border-color: #99f6e4;
+            color: var(--accent-last-third);
+        }
+
+        .result-card .title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .result-card .value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .result-card .sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .progress-wrapper {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 14px 16px;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .progress-labels .day-lbl { color: var(--accent-day); }
+        .progress-labels .night-lbl { color: var(--accent-night); }
+
+        .progress-bar {
+            height: 16px;
+            border-radius: 999px;
+            overflow: hidden;
+            display: flex;
+            background: #e2e8f0;
+        }
+
+        .progress-day {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24);
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-night {
+            background: linear-gradient(90deg, #1e3a8a, #3b82f6);
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 14px;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>حاسبة إبراهيم عبدالكريم القويفلي</h1>
+        <p>لطول الليل والنهار ومنتصف الليل وبداية الثلث الأخير من الليل</p>
+    </div>
+
+    <div class="content">
+        <div class="date-box">
+            <div class="date-label">📅 التاريخ:</div>
+            <div class="date-input-wrapper">
+                <input type="date" id="dateInput" aria-label="اختر التاريخ">
+                <span class="formatted-date" id="formattedDateDisplay"></span>
+            </div>
+        </div>
+
+        <div class="inputs-grid">
+            <div class="time-card fajr">
+                <h3>🌅 وقت طلوع الفجر<span class="period-badge">(صباحاً)</span></h3>
+                <div class="time-inputs-row">
+                    <div class="input-group">
+                        <label for="fajrHour">ساعة</label>
+                        <input type="number" id="fajrHour" tabindex="2" min="1" max="12" placeholder="05" inputmode="numeric">
+                    </div>
+                    <span class="colon">:</span>
+                    <div class="input-group">
+                        <label for="fajrMinute">دقيقة</label>
+                        <input type="number" id="fajrMinute" tabindex="1" min="0" max="59" placeholder="15" inputmode="numeric">
+                    </div>
+                </div>
+                <small>مثال: 5 ساعات و 15 دقيقة</small>
+            </div>
+
+            <div class="time-card sunset">
+                <h3>🌇 وقت غروب الشمس<span class="period-badge">(مساءً)</span></h3>
+                <div class="time-inputs-row">
+                    <div class="input-group">
+                        <label for="sunsetHour">ساعة</label>
+                        <input type="number" id="sunsetHour" tabindex="4" min="1" max="12" placeholder="05" inputmode="numeric">
+                    </div>
+                    <span class="colon">:</span>
+                    <div class="input-group">
+                        <label for="sunsetMinute">دقيقة</label>
+                        <input type="number" id="sunsetMinute" tabindex="3" min="0" max="59" placeholder="30" inputmode="numeric">
+                    </div>
+                </div>
+                <small>مثال: 5 ساعات و 30 دقيقة</small>
+            </div>
+        </div>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="actions">
+            <button class="btn btn-primary" id="calculateBtn" tabindex="5">احسب الآن</button>
+            <button class="btn btn-secondary" id="resetBtn" tabindex="6">مسح</button>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="results-grid">
+                <div class="result-card day">
+                    <div class="title">☀️ طول النهار</div>
+                    <div class="value" id="dayLengthResult">--</div>
+                    <div class="sub" id="dayMinutesSub"></div>
+                </div>
+
+                <div class="result-card night">
+                    <div class="title">🌙 طول الليل</div>
+                    <div class="value" id="nightLengthResult">--</div>
+                    <div class="sub" id="nightMinutesSub"></div>
+                </div>
+
+                <div class="result-card midnight">
+                    <div class="title">🕛 منتصف الليل</div>
+                    <div class="value" id="midnightResult">--</div>
+                    <div class="sub">الغروب + نصف طول الليل</div>
+                </div>
+
+                <div class="result-card last-third">
+                    <div class="title">✨ بداية الثلث الأخير من الليل</div>
+                    <div class="value" id="lastThirdResult">--</div>
+                    <div class="sub">الغروب + ثلثي طول الليل</div>
+                </div>
+            </div>
+
+            <div class="progress-wrapper">
+                <div class="progress-labels">
+                    <span class="day-lbl" id="dayPercentLabel">النهار: 50%</span>
+                    <span class="night-lbl" id="nightPercentLabel">الليل: 50%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-day" id="progressDay" style="width: 50%;"></div>
+                    <div class="progress-night" id="progressNight" style="width: 50%;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        حاسبة إبراهيم عبدالكريم القويفلي لطول الليل والنهار • تعمل محلياً على جميع المتصفحات
+    </div>
+</div>
+
+<script>
+    const dateInput = document.getElementById('dateInput');
+    const formattedDateDisplay = document.getElementById('formattedDateDisplay');
+    const fajrHourInput = document.getElementById('fajrHour');
+    const fajrMinuteInput = document.getElementById('fajrMinute');
+    const sunsetHourInput = document.getElementById('sunsetHour');
+    const sunsetMinuteInput = document.getElementById('sunsetMinute');
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const errorMessage = document.getElementById('errorMessage');
+    const resultsSection = document.getElementById('resultsSection');
+
+    function initDate() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        dateInput.value = `${year}-${month}-${day}`;
+        updateFormattedDate();
+    }
+
+    function updateFormattedDate() {
+        if (!dateInput.value) {
+            formattedDateDisplay.textContent = '';
+            return;
+        }
+        const parts = dateInput.value.split('-');
+        const selectedDate = new Date(parts[0], parts[1] - 1, parts[2]);
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        formattedDateDisplay.textContent = selectedDate.toLocaleDateString('ar-SA', options);
+    }
+
+    dateInput.addEventListener('change', updateFormattedDate);
+
+    function showError(msg) {
+        errorMessage.textContent = msg;
+        errorMessage.style.display = 'block';
+        resultsSection.style.display = 'none';
+    }
+
+    function hideError() {
+        errorMessage.style.display = 'none';
+    }
+
+    function formatDuration(totalMinutes) {
+        const rounded = Math.round(totalMinutes);
+        const hours = Math.floor(rounded / 60);
+        const minutes = rounded % 60;
+        let parts = [];
+        if (hours > 0) {
+            parts.push(`${hours} ${hours === 1 ? 'ساعة' : hours === 2 ? 'ساعتان' : (hours >= 3 && hours <= 10) ? 'ساعات' : 'ساعة'}`);
+        }
+        if (minutes > 0 || hours === 0) {
+            parts.push(`${minutes} ${minutes === 1 ? 'دقيقة' : minutes === 2 ? 'دقيقتان' : (minutes >= 3 && minutes <= 10) ? 'دقائق' : 'دقيقة'}`);
+        }
+        return parts.join(' و ');
+    }
+
+    function formatClockTime(totalMinutesFromMidnight) {
+        const normalized = ((Math.round(totalMinutesFromMidnight) % 1440) + 1440) % 1440;
+        const hours24 = Math.floor(normalized / 60);
+        const minutes = normalized % 60;
+        const period = hours24 >= 12 ? 'م' : 'ص';
+        let hours12 = hours24 % 12;
+        if (hours12 === 0) hours12 = 12;
+        return `${hours12}:${String(minutes).padStart(2, '0')} ${period}`;
+    }
+
+    function calculateDayAndNight() {
+        hideError();
+
+        const fH = parseInt(fajrHourInput.value, 10);
+        const fM = fajrMinuteInput.value === '' ? 0 : parseInt(fajrMinuteInput.value, 10);
+        const sH = parseInt(sunsetHourInput.value, 10);
+        const sM = sunsetMinuteInput.value === '' ? 0 : parseInt(sunsetMinuteInput.value, 10);
+
+        if (isNaN(fH) || isNaN(sH)) {
+            showError('الرجاء إدخال الساعات لكل من طلوع الفجر وغروب الشمس.');
+            return;
+        }
+        if (fH < 1 || fH > 12 || sH < 1 || sH > 12) {
+            showError('الرجاء إدخال الساعات بنظام 12 ساعة (من 1 إلى 12).');
+            return;
+        }
+        if (isNaN(fM) || fM < 0 || fM > 59 || isNaN(sM) || sM < 0 || sM > 59) {
+            showError('الرجاء إدخال الدقائق بشكل صحيح (من 0 إلى 59).');
+            return;
+        }
+
+        // Fajr is AM (morning), Sunset is PM (evening)
+        const fajrHour24 = fH === 12 ? 0 : fH;
+        const sunsetHour24 = sH === 12 ? 12 : sH + 12;
+
+        const fajrTotalMinutes = fajrHour24 * 60 + fM;
+        const sunsetTotalMinutes = sunsetHour24 * 60 + sM;
+
+        const dayDurationMinutes = sunsetTotalMinutes - fajrTotalMinutes;
+        const nightDurationMinutes = 1440 - dayDurationMinutes;
+
+        if (dayDurationMinutes <= 0 || nightDurationMinutes <= 0) {
+            showError('يرجى التأكد من صحة الأوقات المدخلة.');
+            return;
+        }
+
+        // Midnight: sunset + (night / 2)
+        const midnightMinutes = sunsetTotalMinutes + (nightDurationMinutes / 2);
+
+        // Last third of the night: sunset + 2 * (night / 3)
+        const lastThirdMinutes = sunsetTotalMinutes + (2 * (nightDurationMinutes / 3));
+
+        document.getElementById('dayLengthResult').textContent = formatDuration(dayDurationMinutes);
+        document.getElementById('dayMinutesSub').textContent = `(${dayDurationMinutes} دقيقة)`;
+
+        document.getElementById('nightLengthResult').textContent = formatDuration(nightDurationMinutes);
+        document.getElementById('nightMinutesSub').textContent = `(${nightDurationMinutes} دقيقة)`;
+
+        document.getElementById('midnightResult').textContent = formatClockTime(midnightMinutes);
+        document.getElementById('lastThirdResult').textContent = formatClockTime(lastThirdMinutes);
+
+        const dayPercent = ((dayDurationMinutes / 1440) * 100).toFixed(1);
+        const nightPercent = ((nightDurationMinutes / 1440) * 100).toFixed(1);
+
+        document.getElementById('dayPercentLabel').textContent = `النهار: ${dayPercent}%`;
+        document.getElementById('nightPercentLabel').textContent = `الليل: ${nightPercent}%`;
+        document.getElementById('progressDay').style.width = `${dayPercent}%`;
+        document.getElementById('progressNight').style.width = `${nightPercent}%`;
+
+        resultsSection.style.display = 'block';
+    }
+
+    function resetForm() {
+        fajrHourInput.value = '';
+        fajrMinuteInput.value = '';
+        sunsetHourInput.value = '';
+        sunsetMinuteInput.value = '';
+        hideError();
+        resultsSection.style.display = 'none';
+        fajrMinuteInput.focus();
+    }
+
+    calculateBtn.addEventListener('click', calculateDayAndNight);
+    resetBtn.addEventListener('click', resetForm);
+
+    [fajrHourInput, fajrMinuteInput, sunsetHourInput, sunsetMinuteInput].forEach(input => {
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                calculateDayAndNight();
+            }
+        });
+    });
+
+    initDate();
+</script>
+
+</body>
+</html>
